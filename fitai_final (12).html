@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitai - Elite Master Engine</title>
+    <style>
+        :root { --neon: #00ffcc; --bg: #050505; --card: #111; --gold: #ffcc00; --red: #ff3366; --tip: #0096ff; --level-up: #ff0055; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: white; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; overflow-x: hidden; }
+        .container { width: 95%; max-width: 550px; padding: 20px; position: relative; }
+
+        #google_translate_element { position: absolute; top: -15px; left: 10px; z-index: 1000; }
+        .goog-te-gadget-simple { background-color: #222 !important; border: 1px solid #444 !important; border-radius: 8px !important; padding: 6px 10px !important; }
+        .goog-te-gadget-simple span { color: white !important; font-size: 12px !important; }
+        .goog-te-gadget-icon, .skiptranslate iframe { display: none !important; }
+
+        h1.logo { color: white; font-size: 42px; text-align: center; margin: 0 0 25px 0; font-weight: 900; letter-spacing: 2px; }
+        h1.logo span { color: var(--neon); }
+        h2 { color: var(--neon); margin: 0 0 15px 0; font-size: 22px; }
+
+        .card { background: var(--card); padding: 30px; border-radius: 25px; border: 1px solid #333; box-shadow: 0 10px 40px rgba(0,0,0,0.5); display: none; animation: fadeIn 0.4s ease-out; }
+        .card.active { display: block; }
+
+        input, select, textarea { width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; border: 1px solid #333; background: #000; color: white; font-size: 16px; outline: none; box-sizing: border-box; transition: 0.3s; }
+        input:focus, select:focus, textarea:focus { border-color: var(--neon); box-shadow: 0 0 10px rgba(0,255,204,0.2); }
+        textarea { resize: vertical; min-height: 80px; }
+
+        .btn { background: var(--neon); color: black; border: none; padding: 16px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; font-size: 18px; transition: 0.3s; margin-top: 10px; text-decoration: none; display: block; text-align: center; box-sizing: border-box; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,255,204,0.4); }
+
+        .premium-btn { background: linear-gradient(45deg, #ffcc00, #ff9900); color: #000; box-shadow: 0 0 15px rgba(255,204,0,0.4); border: 2px solid #fff; animation: pulseGold 2s infinite; }
+        .whatsapp-btn { background: #25D366; color: white; box-shadow: 0 0 15px rgba(37,211,102,0.4); border: 2px solid #fff; margin-bottom: 20px; }
+        .view-plan-btn { background: var(--gold); color: black; margin-top: 15px; border: none; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; width: 100%; display: none; }
+
+        .pass-wrapper { position: relative; }
+        .pass-wrapper input { padding-left: 50px; }
+        .pass-toggle { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 20px; color: #777; padding: 0; width: auto; margin: 0; line-height: 1; }
+
+        .workout-card { background: var(--card); padding: 25px; border-radius: 30px; border: 2px solid var(--neon); position: relative; }
+        .real-time { font-size: 14px; color: var(--neon); margin-bottom: 10px; font-weight: bold; }
+        .day-badge { background: var(--neon); color: black; padding: 6px 16px; border-radius: 20px; font-weight: bold; position: absolute; top: -15px; right: 20px; font-size: 14px; }
+        .level-badge { background: var(--level-up); color: white; padding: 6px 16px; border-radius: 20px; font-weight: bold; position: absolute; top: -15px; left: 20px; font-size: 14px; }
+
+        .daily-tip { background: rgba(0,150,255,0.1); border-right: 4px solid var(--tip); padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 14.5px; line-height: 1.5; color: #eee; }
+        .daily-tip b { color: var(--tip); font-size: 16px; display: block; margin-bottom: 4px; }
+
+        .ex-item { background: #1a1a1a; padding: 18px; border-radius: 12px; margin-bottom: 12px; border-right: 4px solid var(--neon); position: relative; cursor: pointer; transition: 0.2s; text-align: right; }
+        .ex-item:hover { background: #222; transform: scale(1.01); border-right-width: 6px; }
+        .ex-visual-box { width: 90px; height: 90px; background: #000; border: 2px solid var(--neon); border-radius: 15px; position: absolute; left: 12px; top: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .ex-item-visual { padding-left: 115px; min-height: 100px; }
+        .ex-item b { color: var(--neon); display: block; font-size: 1.1em; margin-bottom: 5px; }
+        .ex-item span { color: #bbb; font-size: 0.9em; display: block; }
+        .learning-item { border-right-color: var(--level-up); }
+        .learning-item b { color: var(--level-up); }
+
+        .stage-banner { padding: 12px; border-radius: 10px; margin: 25px 0 10px 0; text-align: center; font-weight: bold; font-size: 17px; }
+        .banner-warmup { background: rgba(255,51,102,0.1); border: 1px solid #ff3366; color: #ff3366; }
+        .banner-core { background: rgba(0,255,204,0.05); border: 1px solid var(--neon); color: var(--neon); }
+        .banner-stretch { background: rgba(0,150,255,0.1); border: 1px solid #0096ff; color: #0096ff; }
+
+        .progress-bar { width: 100%; height: 10px; background: #222; border-radius: 10px; margin-top: 25px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #0096ff, var(--neon)); width: 0%; transition: width 0.5s ease-in-out; }
+
+        .days-selector { display: flex; justify-content: space-between; margin: 15px 0; }
+        .day-check { background: #222; padding: 12px 0; border-radius: 8px; cursor: pointer; flex: 1; text-align: center; border: 1px solid #444; font-weight: bold; transition: 0.2s; margin: 0 3px; font-size: 15px; }
+        .day-check.selected { background: var(--neon); color: black; border-color: white; transform: scale(1.05); }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--card); border: 2px solid var(--neon); padding: 30px; border-radius: 20px; width: 85%; max-width: 450px; position: relative; max-height: 85vh; overflow-y: auto; text-align: right; }
+        .modal-close { position: absolute; top: 15px; left: 15px; background: none; border: none; color: white; font-size: 28px; cursor: pointer; }
+        .modal-title { color: white; margin-top: 0; border-bottom: 2px solid #333; padding-bottom: 15px; font-size: 22px; }
+        .modal-body { color: #ccc; font-size: 15px; line-height: 1.7; margin-top: 15px; }
+
+        .meal-box { background: #1a1a1a; padding: 15px; border-radius: 15px; margin-bottom: 20px; border-right: 4px solid var(--gold); }
+        .meal-box h3 { color: var(--gold); margin: 0 0 12px 0; font-size: 18px; }
+        .meal-box ul { margin: 0; padding-right: 20px; color: #ddd; }
+        .meal-option { background: rgba(255,255,255,0.03); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; border: 1px dashed #444; }
+        .meal-option b { color: var(--neon); font-size: 13px; display: block; margin-bottom: 3px; }
+        .meal-option p { margin: 0; font-size: 14px; color: #ddd; line-height: 1.5; }
+
+        .toggle-link { color: var(--neon); text-align: center; margin-top: 20px; cursor: pointer; text-decoration: underline; font-size: 14px; display: block; }
+        .legal-link { color: var(--level-up); font-weight: bold; text-decoration: underline; cursor: pointer; }
+
+
+        .water-tracker { background: rgba(0,150,255,0.1); border: 1px solid var(--tip); padding: 12px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin: 10px 0 20px 0; }
+        .water-tracker span { font-size: 15px; color: #eee; }
+        .water-tracker b { color: var(--tip); font-size: 18px; }
+        .water-btn { background: var(--tip); color: #000; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 22px; font-weight: bold; cursor: pointer; line-height: 1; transition: 0.2s; }
+        .water-btn:active { transform: scale(0.9); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseGold { 0% { box-shadow: 0 0 0 0 rgba(255,204,0,0.4); } 70% { box-shadow: 0 0 0 10px rgba(255,204,0,0); } 100% { box-shadow: 0 0 0 0 rgba(255,204,0,0); } }
+
+        .human-figure { width: 60px; height: 60px; position: relative; scale: 0.8; }
+        .head { width: 12px; height: 12px; background: #fff; border-radius: 50%; position: absolute; top: 5px; left: 24px; }
+        .torso { width: 4px; height: 25px; background: #fff; position: absolute; top: 17px; left: 28px; border-radius: 2px; }
+        .arm { width: 3px; height: 20px; background: #fff; position: absolute; top: 18px; transform-origin: top center; border-radius: 2px; }
+        .leg { width: 4px; height: 22px; background: #fff; position: absolute; top: 40px; transform-origin: top center; border-radius: 2px; }
+        .arm.left { left: 24px; } .arm.right { left: 32px; }
+        .leg.left { left: 25px; } .leg.right { left: 31px; }
+
+        .warmup-anim { border-color: #ff3366; box-shadow: inset 0 0 10px rgba(255,51,102,0.2); }
+        .warmup-anim .arm.left { animation: warmArm 0.5s infinite alternate; }
+        .warmup-anim .arm.right { animation: warmArm 0.5s infinite alternate-reverse; }
+        .warmup-anim .leg.left { animation: warmLeg 0.5s infinite alternate; }
+        .warmup-anim .leg.right { animation: warmLeg 0.5s infinite alternate-reverse; }
+        @keyframes warmArm { 0% { transform: rotate(-40deg); } 100% { transform: rotate(40deg); } }
+        @keyframes warmLeg { 0% { transform: rotate(20deg); } 100% { transform: rotate(-20deg); } }
+
+        .stretch-toe { border-color: #0096ff; box-shadow: inset 0 0 10px rgba(0,150,255,0.2); }
+        .stretch-toe .torso { animation: bendToe 4s infinite alternate; transform-origin: bottom center; }
+        .stretch-toe .arm { animation: reachToe 4s infinite alternate; transform-origin: top center; }
+        .stretch-toe .head { animation: headToe 4s infinite alternate; }
+        @keyframes bendToe { 0%, 20% { transform: rotate(0deg); } 80%, 100% { transform: rotate(70deg); } }
+        @keyframes reachToe { 0%, 20% { transform: rotate(0deg); } 80%, 100% { transform: rotate(100deg); } }
+        @keyframes headToe { 0%, 20% { top: 5px; left: 24px; } 80%, 100% { top: 25px; left: 40px; } }
+
+        .stretch-quad { border-color: #0096ff; box-shadow: inset 0 0 10px rgba(0,150,255,0.2); }
+        .stretch-quad .leg.right { animation: bendQuad 4s infinite alternate; transform-origin: top center; }
+        .stretch-quad .arm.right { animation: reachQuad 4s infinite alternate; transform-origin: top center; }
+        @keyframes bendQuad { 0%, 20% { transform: rotate(0deg); } 80%, 100% { transform: rotate(-90deg); } }
+        @keyframes reachQuad { 0%, 20% { transform: rotate(0deg); } 80%, 100% { transform: rotate(-45deg); } }
+
+        .stretch-chest { border-color: #0096ff; box-shadow: inset 0 0 10px rgba(0,150,255,0.2); }
+        .stretch-chest .arm { animation: openChest 4s infinite alternate; transform-origin: top center; }
+        .stretch-chest .torso { animation: puffChest 4s infinite alternate; transform-origin: bottom center; }
+        @keyframes openChest { 0%, 20% { transform: rotate(0deg); } 80%, 100% { transform: rotate(-50deg); } }
+        @keyframes puffChest { 0%, 20% { transform: rotate(0deg); } 80%, 100% { transform: rotate(-10deg); } }
+    </style>
+</head>
+<body>
+
+<div id="google_translate_element"></div>
+
+
+
+<div class="container">
+    <h1 class="logo">Fit<span>ai</span></h1>
+
+    <!-- התחברות -->
+    <div id="screen-login" class="card">
+        <h2>התחברות למערכת</h2>
+        <input type="email" id="loginEmail" placeholder="אימייל להתחברות">
+        <div class="pass-wrapper">
+            <input type="password" id="loginPass" placeholder="סיסמה">
+            <button type="button" class="pass-toggle" onclick="togglePass('loginPass', this)">👁️</button>
+        </div>
+        <button type="button" class="btn" onclick="login()">היכנס לחשבון 🚀</button>
+        <span class="toggle-link" onclick="switchCard('screen-register')">משתמש חדש? לחץ כאן ליצירת פרופיל</span>
+    </div>
+
+    <!-- הרשמה -->
+    <div id="screen-register" class="card">
+        <h2>יצירת פרופיל אישי</h2>
+        <input type="email" id="regEmail" placeholder="אימייל">
+        <div class="pass-wrapper">
+            <input type="password" id="regPass" placeholder="בחר סיסמה">
+            <button type="button" class="pass-toggle" onclick="togglePass('regPass', this)">👁️</button>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <input type="number" id="regAge" placeholder="גיל">
+            <input type="number" id="regHeight" placeholder="גובה (ס''מ)">
+        </div>
+        <input type="number" id="regWeight" placeholder="משקל נוכחי (ק''ג)">
+        <textarea id="regInjuries" placeholder="האם יש פציעות עבר? אם אין, רשום 'אין'"></textarea>
+        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; margin-top: 15px; border-right: 4px solid var(--level-up);">
+            <label style="display: flex; gap: 10px; font-size: 13px; cursor: pointer; color: #ddd; align-items: center;">
+                <input type="checkbox" id="legalCheck" style="width: 22px; height: 22px; margin: 0;">
+                <span>אני מאשר שקראתי ואני מסכים ל<span class="legal-link" onclick="openModalById('healthModal'); event.preventDefault();">הצהרת הבריאות</span>.</span>
+            </label>
+        </div>
+        <button type="button" class="btn" onclick="goToSetup()">המשך להגדרות התוכנית</button>
+        <span class="toggle-link" onclick="switchCard('screen-login')">חזור למסך התחברות</span>
+    </div>
+
+    <!-- הגדרות -->
+    <div id="screen-setup" class="card">
+        <h2>התאמת עצימות (AI)</h2>
+        <p style="margin: 0 0 5px 0; font-size: 14px; color: var(--neon);">כמה שכיבות סמיכה אתה עושה ברצף?</p>
+        <select id="inPushups">
+            <option value="0-10">0 עד 10</option>
+            <option value="11-20">11 עד 20</option>
+            <option value="21-30">21 עד 30</option>
+            <option value="31+">31 ומעלה (מפלצת)</option>
+        </select>
+        <p style="margin: 10px 0 5px 0; font-size: 14px; color: var(--neon);">כמה עליות מתח אתה עושה ברצף?</p>
+        <select id="inPullups">
+            <option value="0">0 (לא מצליח)</option>
+            <option value="1-4">1 עד 4</option>
+            <option value="5-10">5 עד 10</option>
+            <option value="11+">11 ומעלה (מפלצת)</option>
+        </select>
+        <p style="margin: 15px 0 5px 0; font-size: 14px; color: var(--gold); font-weight:bold;">ציוד וסביבת אימון:</p>
+        <select id="inEquip" style="border-color:var(--gold);">
+            <option value="home">בית / פארק (משקל גוף בלבד)</option>
+            <option value="dumbbells">בית (יש לי זוג משקולות)</option>
+            <option value="gym" selected>חדר כושר מלא (מכשירים + משקולות חופשיות)</option>
+        </select>
+        <p style="margin: 10px 0 5px 0; font-size: 14px;">מטרה:</p>
+        <select id="inGoal">
+            <option value="mass">מסה וכוח</option>
+            <option value="toning_m">חיטוב גברים</option>
+            <option value="toning_f">חיטוב נשים</option>
+        </select>
+        <p style="margin: 10px 0 5px 0; font-size: 14px;">זמן (לא כולל חימום ומתיחות):</p>
+        <select id="inDuration">
+            <option value="30">30 דקות</option>
+            <option value="60" selected>60 דקות</option>
+            <option value="90">90 דקות (PRO)</option>
+        </select>
+        <p style="margin: 15px 0 5px 0; font-size: 14px;">ימי אימון בשבוע:</p>
+        <div class="days-selector">
+            <div class="day-check" onclick="toggleDay(this,0)">א'</div>
+            <div class="day-check" onclick="toggleDay(this,1)">ב'</div>
+            <div class="day-check" onclick="toggleDay(this,2)">ג'</div>
+            <div class="day-check" onclick="toggleDay(this,3)">ד'</div>
+            <div class="day-check" onclick="toggleDay(this,4)">ה'</div>
+            <div class="day-check" onclick="toggleDay(this,5)">ו'</div>
+            <div class="day-check" onclick="toggleDay(this,6)">ש'</div>
+        </div>
+        <button type="button" class="btn" onclick="finishRegister()">סיים 💥</button>
+    </div>
+
+    <!-- אפליקציה -->
+    <div id="screen-app" class="card">
+        <div class="workout-card">
+            <div id="virtualTime" class="real-time"></div>
+            <div class="day-badge" id="dayLabel">יום 1</div>
+            <div class="level-badge" id="levelLabel">רמה 1</div>
+            <h1 id="userHello" style="margin-top: 0;">שלום!</h1>
+            <div class="water-tracker">
+                <span>💧 מים: <b id="waterCount">0</b> / 12 כוסות</span>
+                <button type="button" class="water-btn" onclick="addWater()">+</button>
+            </div>
+            <p id="planInfo" style="color:#aaa; font-size: 0.95em; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px;"></p>
+            <button type="button" class="btn premium-btn" id="premiumBtnDisplay" onclick="openModalById('unlockModal')">👑 מחולל תזונה VIP</button>
+            <button type="button" class="btn view-plan-btn" id="viewPlanBtn" onclick="openModalById('nutritionResultModal')">🥗 התפריט שלי</button>
+            <div id="dailyTip" class="daily-tip"></div>
+            <div id="workoutArea"></div>
+
+            <div id="menuCheckArea" style="background:rgba(255,204,0,0.08); border:1px solid var(--gold); padding:15px; border-radius:15px; margin:20px 0; display:flex; align-items:center; gap:12px; cursor:pointer;" onclick="document.getElementById('menuCheckToday').click()">
+                <input type="checkbox" id="menuCheckToday" style="width:25px; height:25px; cursor:pointer;" onclick="event.stopPropagation()">
+                <label for="menuCheckToday" style="cursor:pointer; color:var(--gold); font-weight:bold;">נצמדתי לתפריט היום ב-100% 🥗</label>
+            </div>
+            <span onclick="toggleNoMenu()" id="noMenuLink" style="display:block; text-align:center; font-size:13px; color:#666; text-decoration:underline; cursor:pointer; margin-top:-10px; margin-bottom:15px;">אין לי תפריט</span>
+
+            <div id="workoutCheckArea" style="display:none; background:rgba(0,255,204,0.05); border:1px solid var(--neon); padding:15px; border-radius:15px; margin-bottom:15px; align-items:center; gap:12px; cursor:pointer;" onclick="document.getElementById('workoutCheckToday').click()">
+                <input type="checkbox" id="workoutCheckToday" style="width:25px; height:25px; cursor:pointer; accent-color:var(--neon);" onclick="event.stopPropagation()">
+                <label for="workoutCheckToday" style="cursor:pointer; color:var(--neon); font-weight:bold;">ביצעתי את האימון המלא 🏋️</label>
+            </div>
+
+            <div id="brainTaskArea" style="display:none; background:rgba(255,0,255,0.05); border:1px solid #ff00ff; padding:15px; border-radius:15px; margin-bottom:20px; align-items:center; gap:12px; cursor:pointer;" onclick="document.getElementById('brainCheckToday').click()">
+                <input type="checkbox" id="brainCheckToday" style="width:25px; height:25px; cursor:pointer; accent-color:#ff00ff;" onclick="event.stopPropagation()">
+                <label for="brainCheckToday" style="cursor:pointer; color:#ff00ff; font-weight:bold;">ביצעתי את משימת המוח היומית 🧠</label>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <button type="button" onclick="prevDay()" style="background:#222; border:1px solid #444; color:white; padding:14px; border-radius:12px; font-size:16px; cursor:pointer; flex:1;">⬅️ יום קודם</button>
+                <button type="button" class="btn" onclick="completeDay()" style="font-size:18px; margin-top:0; flex:2;">סיימתי יום ✔️</button>
+            </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <p id="progressStat" style="font-size:12px; color:#777; text-align:center; margin-top:8px;"></p>
+        <div style="text-align:center; margin-top:30px; border-top: 1px solid #222; padding-top: 15px;">
+            <button type="button" onclick="logoutUser()" style="background:none; border:none; color:#ff5555; font-size:16px; cursor:pointer; font-weight:bold; text-decoration:underline;">⚠️ התנתק ומחק הכל</button>
+        </div>
+    </div>
+</div>
+
+<!-- מודל סיכום שבועי -->
+<div class="modal-overlay" id="sundayModal" style="display:none;">
+    <div class="modal-content" onclick="event.stopPropagation()" style="border-color:var(--gold); text-align:center;">
+        <h2 style="color:var(--gold);">📊 סיכום שבועי Fitai</h2>
+        <div id="weeklyScore" style="width:100px; height:100px; border-radius:50%; border:5px solid var(--neon); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:bold; margin:0 auto 20px; color:var(--neon);">0</div>
+        <div id="weeklyFeedback" style="margin-bottom:20px; font-weight:bold; color:#fff; font-size:16px;"></div>
+        <div style="border-top:1px solid #333; padding-top:20px; text-align:right;">
+            <p style="color:var(--neon); font-weight:bold;">עדכן נתונים גופניים:</p>
+            <label style="font-size:13px; color:#aaa;">משקל נוכחי (ק"ג):</label>
+            <input type="number" id="updateWeight" style="border-color:var(--gold);">
+            <label style="font-size:13px; color:#aaa;">גובה (ס"מ):</label>
+            <input type="number" id="updateHeight" style="border-color:var(--gold);">
+            <label style="font-size:13px; color:#aaa;">גיל:</label>
+            <input type="number" id="updateAge" style="border-color:var(--gold);">
+            <button type="button" class="btn" onclick="saveWeeklyUpdate()" style="margin-top:15px;">שמור והמשך לאימון 🚀</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="healthModal" onclick="closeModal('healthModal')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeModal('healthModal')">&times;</button>
+        <h2 class="modal-title" style="color:var(--level-up);">הצהרת בריאות</h2>
+        <div class="modal-body">
+            <p>אני מצהיר/ה כי אני כשיר/ה לפעילות גופנית על אחריותי הבלעדית. הייעוץ כאן הוא מבוסס אלגוריתם ואינו תחליף לרופא.</p>
+            <button class="btn" style="margin-top:20px;" onclick="closeModal('healthModal')">סגור</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="exerciseModal" onclick="closeExModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeExModal()">&times;</button>
+        <h2 class="modal-title" id="modalTitle" style="color:var(--neon);">שם תרגיל</h2>
+        <div class="modal-body" id="modalDesc"></div>
+        <div id="timerBox" style="background:#000; border:1px solid var(--tip); padding:15px; border-radius:12px; text-align:center; margin-top:20px;">
+            <div style="font-size:13px; color:#aaa; margin-bottom:5px;">⏱️ טיימר מנוחה בין סטים</div>
+            <div id="timerDisplay" style="font-size:32px; font-weight:bold; color:var(--tip); font-family:monospace; margin:8px 0;">01:00</div>
+            <button type="button" class="btn" style="background:var(--tip); color:#000; padding:10px; font-size:15px; margin-top:5px;" onclick="startRestTimer()">התחל טיימר ▶️</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="unlockModal" onclick="closeModal('unlockModal')">
+    <div class="modal-content" onclick="event.stopPropagation()" style="border-color:var(--gold); text-align:center;">
+        <button class="modal-close" onclick="closeModal('unlockModal')">&times;</button>
+        <h2 style="color:var(--gold);">🔒 כספת VIP</h2>
+        <p style="font-size:15px; margin-bottom:20px;">שלח הודעה ללופו בוואטסאפ לקבלת קוד הגישה.</p>
+        <a href="https://wa.me/972509344225?text=היי%20לופו,%20אשמח%20לקבל%20את%20קוד%20ה-VIP!" target="_blank" class="btn whatsapp-btn">💬 לחץ לשליחת הודעה ללופו</a>
+        <div style="border-top:1px solid #333; padding-top:20px;">
+            <input type="text" id="vipCodeInput" placeholder="הכנס את הקוד כאן..." style="border-color:var(--gold); text-align:center; font-size:18px; font-weight:bold; letter-spacing:2px;">
+            <button type="button" class="btn premium-btn" onclick="verifyPremiumCode()">אמת קוד ופתח 🔓</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="nutritionSetupModal" onclick="closeModal('nutritionSetupModal')">
+    <div class="modal-content" onclick="event.stopPropagation()" style="border-color:var(--gold);">
+        <button class="modal-close" onclick="closeModal('nutritionSetupModal')">&times;</button>
+        <h2 style="color:var(--gold);">👑 מחולל תפריט AI</h2>
+        <select id="nutDietType"><option value="רגיל">אוכל הכל</option><option value="צמחוני">צמחוני</option><option value="טבעוני">טבעוני</option></select>
+        <select id="nutActivity"><option value="1.2">פעילות נמוכה (משרד)</option><option value="1.55">פעילות בינונית</option><option value="1.9">עבודה פיזית קשה</option></select>
+        <textarea id="nutAllergies" placeholder="אלרגיות? אם אין רשום 'אין'"></textarea>
+        <button type="button" class="btn premium-btn" onclick="generateNutritionPlan()">🚀 צור תפריט!</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="nutritionResultModal" onclick="closeModal('nutritionResultModal')">
+    <div class="modal-content" onclick="event.stopPropagation()" style="border-color:var(--gold);">
+        <button class="modal-close" onclick="closeModal('nutritionResultModal')">&times;</button>
+        <h2 style="color:var(--gold);">🥗 התפריט שלך</h2>
+        <div id="nutritionResultBody"></div>
+    </div>
+</div>
+
+
+
+<script>
+
+    // ====== מפתחות קבועים לנצח - לא לשנות! ======
+    var DB_KEY = 'fitai_db_main';
+    var EMAIL_KEY = 'fitai_email_main';
+
+    var currentUser = null;
+    var tDays = [];
+    var weekDays = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+
+    var dailyTipsArray = [
+        "שתה היום לפחות 3 ליטר מים! השריר זקוק לנוזלים כדי לגדול ולהתאושש. 💧",
+        "שמור על תזונה נקייה - בלי סוכר מעובד היום. 🚫🍬",
+        "הקפד על 7-8 שעות שינה הלילה. הגוף נבנה בשינה, לא באימון. 🛏️",
+        "הוסף מנת חלבון איכותית לכל ארוחה. 🥚",
+        "אכול מנת ירקות גדולה היום - הויטמינים חשובים לספיגת החלבון. 🥗",
+        "אל תוותר לעצמך בסטים האחרונים - שם קורה הקסם! 💪",
+        "הקפד על טכניקה ולא על אגו. משקל נמוך עם טכניקה טובה מנצח. 🧠"
+    ];
+
+    var eliteBrainTasks = [
+        {t: "הנדסה לאחור (Reverse Engineering)", d: "קח אפליקציה מועדפת ופרק בראש איך המתכנתים בנו את הלוגיקה המרכזית שלה. בנה את הארכיטקטורה בראש בלי לכתוב כלום."},
+        {t: "חישוב מתמטי תחת לחץ", d: "קח את המספר 1024 והתחל להחסיר ממנו 7 ברצף מהר ככל האפשר. טעית? מתחילים מהתחלה. מפתח פוקוס פסיכי."},
+        {t: "NSDR (שליטה מנטלית)", d: "שכב 10 דקות בעיניים עצומות. סרוק את הגוף מלמטה למעלה והרפה שרירים. אל תיתן למחשבות לנדוד."}
+    ];
+
+    window.onload = function() {
+        var savedEmail = localStorage.getItem(EMAIL_KEY);
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        if (savedEmail && db[savedEmail]) {
+            currentUser = savedEmail;
+            renderApp();
+            checkSunday();
+        } else {
+            switchCard('screen-login');
+        }
+    };
+
+    function togglePass(inputId, btn) {
+        var input = document.getElementById(inputId);
+        if (input.type === 'password') { input.type = 'text'; btn.innerText = '🙈'; }
+        else { input.type = 'password'; btn.innerText = '👁️'; }
+    }
+
+    function switchCard(id) {
+        document.querySelectorAll('.card').forEach(function(c) { c.classList.remove('active'); });
+        document.getElementById(id).classList.add('active');
+        if (id === 'screen-register') {
+            tDays = [];
+            document.querySelectorAll('.day-check').forEach(function(el) { el.classList.remove('selected'); });
+        }
+    }
+
+    function toggleDay(el, d) {
+        if (tDays.includes(d)) { tDays = tDays.filter(function(x) { return x !== d; }); el.classList.remove('selected'); }
+        else { tDays.push(d); el.classList.add('selected'); }
+    }
+
+    function goToSetup() {
+        if (!document.getElementById('legalCheck').checked) return alert("אשר הצהרת בריאות.");
+        var em = document.getElementById('regEmail').value.trim().toLowerCase();
+        var pa = document.getElementById('regPass').value;
+        if (!em || !pa) return alert("מלא אימייל וסיסמה.");
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        if (db[em]) return alert("המייל כבר קיים. התחבר.");
+        switchCard('screen-setup');
+    }
+
+    function finishRegister() {
+        if (tDays.length === 0) return alert("בחר ימי אימון.");
+        var em = document.getElementById('regEmail').value.trim().toLowerCase();
+        var pa = document.getElementById('regPass').value;
+        var age = parseInt(document.getElementById('regAge').value) || 25;
+        var height = parseInt(document.getElementById('regHeight').value) || 170;
+        var weight = parseInt(document.getElementById('regWeight').value) || 70;
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        db[em] = {
+            pass: pa,
+            age: age,
+            height: height,
+            weight: weight,
+            goal: document.getElementById('inGoal').value,
+            equip: document.getElementById('inEquip').value,
+            dur: parseInt(document.getElementById('inDuration').value),
+            pushups: document.getElementById('inPushups').value,
+            pullups: document.getElementById('inPullups').value,
+            days: tDays,
+            d: 1, wCount: 0, level: 1,
+            start: new Date().getDay(),
+            vip: false, menu: null,
+            history: [], lastReportWeek: -1
+        };
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        localStorage.setItem(EMAIL_KEY, em);
+        currentUser = em;
+        renderApp();
+    }
+
+    function login() {
+        var em = document.getElementById('loginEmail').value.trim().toLowerCase();
+        var pa = document.getElementById('loginPass').value;
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        if (db[em] && db[em].pass === pa) {
+            localStorage.setItem(EMAIL_KEY, em);
+            currentUser = em;
+            renderApp();
+            checkSunday();
+        } else {
+            alert("אימייל או סיסמה שגויים.");
+        }
+    }
+
+    function checkSunday() {
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        var u = db[currentUser];
+        if (!u) return;
+        var today = new Date();
+        var weekNumber = Math.floor(today.getTime() / (1000 * 60 * 60 * 24 * 7));
+        if (today.getDay() === 0 && u.lastReportWeek !== weekNumber && u.d > 1) {
+            if (!u.history) u.history = [];
+            var last7 = u.history.slice(-7);
+            var hasMenu = u.menu !== null;
+            var workoutScore, menuScore, brainScore, total;
+            if (hasMenu) {
+                workoutScore = (last7.filter(function(h) { return h.workout; }).length / 7) * 40;
+                menuScore = (last7.filter(function(h) { return h.menu; }).length / 7) * 40;
+                brainScore = (last7.filter(function(h) { return h.brain; }).length / 7) * 20;
+            } else {
+                // אין תפריט — חלוקה בין אימונים ומוח בלבד
+                workoutScore = (last7.filter(function(h) { return h.workout; }).length / 7) * 60;
+                menuScore = 0;
+                brainScore = (last7.filter(function(h) { return h.brain; }).length / 7) * 40;
+            }
+            total = Math.round(workoutScore + menuScore + brainScore) || 0;
+            document.getElementById('weeklyScore').innerText = total;
+            var feedback = "";
+            if (last7.length >= 7 && last7.every(function(h) { return h.workout; })) {
+                feedback = "🔥 מפלצת! היית באפליקציה כל יום השבוע!";
+            } else if (total > 80) {
+                feedback = "🌟 עבודה מצוינת! התמדה מרשימה בתפריט ובאימונים.";
+            } else if (total > 50) {
+                feedback = "👍 לא רע, אבל יש מקום לשיפור בשבוע הבא.";
+            } else {
+                feedback = "⚠️ שבוע חלש. תחזור למסלול!";
+            }
+            document.getElementById('weeklyFeedback').innerText = feedback;
+            document.getElementById('updateWeight').value = u.weight || '';
+            document.getElementById('updateHeight').value = u.height || '';
+            document.getElementById('updateAge').value = u.age || '';
+            document.getElementById('sundayModal').style.display = 'flex';
+            u.lastReportWeek = weekNumber;
+            db[currentUser] = u;
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+        }
+    }
+
+    function saveWeeklyUpdate() {
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        var u = db[currentUser];
+        var w = parseFloat(document.getElementById('updateWeight').value);
+        var h = parseFloat(document.getElementById('updateHeight').value);
+        var a = parseInt(document.getElementById('updateAge').value);
+        if (w) u.weight = w;
+        if (h) u.height = h;
+        if (a) u.age = a;
+        db[currentUser] = u;
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        document.getElementById('sundayModal').style.display = 'none';
+        alert("הנתונים עודכנו! התוכנית הותאמה מחדש.");
+        renderApp();
+    }
+
+    function logoutUser() {
+        if (confirm("⚠️ האם אתה בטוח? כל הנתונים וההתקדמות יימחקו לחלוטין!")) {
+            localStorage.removeItem(EMAIL_KEY);
+            localStorage.removeItem(DB_KEY);
+            location.reload();
+        }
+    }
+
+    function toggleNoMenu() {
+        var area = document.getElementById('menuCheckArea');
+        var link = document.getElementById('noMenuLink');
+        var cb = document.getElementById('menuCheckToday');
+        if (area.style.display === 'none') {
+            area.style.display = 'flex';
+            link.innerText = 'אין לי תפריט';
+            link.style.color = '#666';
+        } else {
+            area.style.display = 'none';
+            cb.checked = false;
+            link.innerText = 'יש לי תפריט — הצג שוב';
+            link.style.color = 'var(--gold)';
+        }
+    }
+
+
+    var restInterval = null;
+
+    function addWater() {
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        var u = db[currentUser];
+        if (!u) return;
+        u.water = (u.water || 0) + 1;
+        if (u.water > 12) u.water = 12;
+        document.getElementById('waterCount').innerText = u.water;
+        db[currentUser] = u;
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function getGreeting() {
+        var h = new Date().getHours();
+        if (h >= 5 && h < 12) return "בוקר טוב";
+        if (h >= 12 && h < 18) return "צהריים טובים";
+        if (h >= 18 && h < 22) return "ערב טוב";
+        return "לילה טוב";
+    }
+
+    function startRestTimer() {
+        clearInterval(restInterval);
+        var time = 60;
+        var display = document.getElementById('timerDisplay');
+        display.style.color = 'var(--tip)';
+        restInterval = setInterval(function() {
+            var m = Math.floor(time / 60);
+            var s = time % 60;
+            display.innerText = '0' + m + ':' + (s < 10 ? '0' + s : s);
+            time--;
+            if (time < 0) {
+                clearInterval(restInterval);
+                display.innerText = '💪 חזור לסט!';
+                display.style.color = 'var(--red)';
+                if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+            }
+        }, 1000);
+    }
+
+    function closeExModal() {
+        clearInterval(restInterval);
+        var display = document.getElementById('timerDisplay');
+        if (display) { display.innerText = '01:00'; display.style.color = 'var(--tip)'; }
+        closeModal('exerciseModal');
+    }
+
+    function openModalById(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function openExModal(title, targets, desc, hideTimer) {
+        document.getElementById('modalTitle').innerText = title;
+        var tb = document.getElementById('timerBox');
+        if (tb) tb.style.display = hideTimer ? 'none' : 'block';
+        var parts = desc.split('|');
+        var html = '<div style="background:rgba(0,255,204,0.07);padding:10px 14px;border-radius:10px;margin-bottom:12px;border-right:3px solid var(--neon);">' +
+            '<strong style="color:var(--neon);">🎯 שרירי מטרה:</strong><br><span style="color:#fff;">' + targets + '</span></div>';
+        html += '<div style="margin-bottom:12px;"><strong style="color:#fff;">🛠️ איך לבצע:</strong><br><span style="color:#ddd;line-height:1.6;">' + (parts[0] || '') + '</span></div>';
+        if (parts[1]) html += '<div style="background:rgba(0,150,255,0.08);padding:10px 14px;border-radius:10px;margin-bottom:12px;border-right:3px solid var(--tip);">' +
+            '<strong style="color:var(--tip);">🌬️ נשימה:</strong><br><span style="color:#ddd;">' + parts[1] + '</span></div>';
+        if (parts[2]) html += '<div style="background:rgba(255,51,102,0.08);padding:10px 14px;border-radius:10px;border-right:3px solid var(--red);">' +
+            '<strong style="color:var(--red);">⚠️ טעות נפוצה:</strong><br><span style="color:#ddd;">' + parts[2] + '</span></div>';
+        document.getElementById('modalDesc').innerHTML = html;
+        openModalById('exerciseModal');
+    }
+
+    function exCard(t, s, r, tgt, d, animType) {
+        var visualHtml = "";
+        if (animType) {
+            visualHtml = '<div class="ex-visual-box ' + animType + '">' +
+                '<div class="human-figure">' +
+                '<div class="head"></div><div class="torso"></div>' +
+                '<div class="arm left"></div><div class="arm right"></div>' +
+                '<div class="leg left"></div><div class="leg right"></div>' +
+                '</div></div>';
+        }
+        var safeT = t.replace(/['"]/g, "");
+        var safeTgt = tgt.replace(/['"]/g, "");
+        var safeD = d.replace(/['"]/g, "");
+        var ht = animType ? 'true' : 'false';
+        return '<div class="ex-item ' + (animType ? 'ex-item-visual' : '') + '" onclick="openExModal(\'' + safeT + '\',\'' + safeTgt + '\',\'' + safeD + '\',' + ht + ')">' +
+            visualHtml + '<b>' + t + '</b><span>' + s + ' | ' + r + '</span></div>';
+    }
+
+    function renderApp() {
+        switchCard('screen-app');
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        var u = db[currentUser];
+        if (!u) return;
+
+        // ====== IDs תואמים ל-HTML ======
+        document.getElementById('userHello').innerText = getGreeting() + ", " + currentUser.split('@')[0] + "!";
+        document.getElementById('virtualTime').innerText = weekDays[(u.start + u.d - 1) % 7];
+        document.getElementById('waterCount').innerText = u.water || 0;
+        document.getElementById('dayLabel').innerText = "יום " + u.d;
+        document.getElementById('levelLabel').innerText = "רמה " + u.level;
+        document.getElementById('progressFill').style.width = ((u.d - 1) / 30 * 100) + "%";
+        document.getElementById('progressStat').innerText = "יום " + u.d + " מתוך 30";
+        document.getElementById('dailyTip').innerHTML = '<b>💡 דגש יומי:</b> ' + dailyTipsArray[(u.d - 1) % dailyTipsArray.length];
+
+        var eqLabel = u.equip === "gym" ? "חדר כושר" : (u.equip === "dumbbells" ? "בית + משקולות" : "בית / פארק");
+
+        if (u.menu) {
+            document.getElementById('premiumBtnDisplay').style.display = 'none';
+            document.getElementById('viewPlanBtn').style.display = 'block';
+            document.getElementById('nutritionResultBody').innerHTML = u.menu;
+        }
+
+        var today = (u.start + u.d - 1) % 7;
+        var html = "";
+
+        if (u.days.includes(today)) {
+            var isUpper = u.wCount % 2 === 0;
+            document.getElementById('planInfo').innerText = "אימון: " + u.dur + " דק' | ציוד: " + eqLabel + " | אזור: " + (isUpper ? "עליון" : "תחתון");
+            document.getElementById('brainTaskArea').style.display = 'none';
+            document.getElementById('workoutCheckArea').style.display = 'flex';
+
+            html += '<div class="stage-banner banner-warmup">🔥 שלב א\': חימום דינמי 🔥</div>';
+            html += exCard("ג'אמפינג ג'קס", "1 סט", "1 דקה", "העלאת דופק", "קפוץ תוך פישוק רגליים והרמת ידיים מעל הראש. תנועה קצבית ומהירה.", "warmup-anim");
+            html += exCard("סיבובי ידיים ואגן", "1 סט", "1 דקה", "שחרור מפרקים", "תנועות מעגליות גדולות עם הידיים לפנים ולאחור וסיבוב אגן.", "warmup-anim");
+
+            html += '<div class="stage-banner banner-core">⚡ שלב ב\': אימון כוח (' + u.dur + ' דקות) ⚡</div>';
+            var workout = getWorkout(u, isUpper);
+            var goal = u.goal || "mass";
+            workout = injectSportExercises(workout, goal);
+            workout.forEach(function(ex) {
+                html += exCard(ex.n, "סטים עבודה", ex.r, ex.t, ex.d, null);
+            });
+
+            html += '<div class="stage-banner banner-stretch">🧘 שלב ג\': מתיחות קליניות 🧘</div>';
+            html += exCard("מתיחת המסטרינג", "1 סט", "30 שניות", "ירך אחורית וגב תחתון", "עמוד ברגליים ישרות ורד לאט לכיוון קצות האצבעות. החזק סטטי ואל תקפוץ.", "stretch-toe");
+            html += exCard("מתיחת ארבע ראשי", "1 סט", "30 שניות לכל רגל", "קדמת הירך", "עמוד זקוף, קפל רגל לאחור ומשוך קרסול לכיוון הישבן. ברכיים צמודות.", "stretch-quad");
+            html += exCard("מתיחת חזה וכתפיים", "1 סט", "30 שניות", "חזה וכתפיים", "שלב אצבעות מאחורי הגב, ישר מרפקים ודחוף ידיים למעלה. הוצא חזה קדימה.", "stretch-chest");
+
+        } else {
+            document.getElementById('planInfo').innerText = "מנוחה גופנית - יום מוח";
+            document.getElementById('brainTaskArea').style.display = 'flex';
+            document.getElementById('workoutCheckArea').style.display = 'none';
+            var task = eliteBrainTasks[u.d % eliteBrainTasks.length];
+            html += '<div class="stage-banner banner-warmup" style="border-color:var(--level-up);color:var(--level-up);">מנוחה גופנית - יום מוח</div>' +
+                '<div class="ex-item learning-item" onclick="openExModal(\'🧠 ' + task.t.replace(/['"]/g, "") + '\',\'שיפור יכולות קוגניטיביות\',\'' + task.d.replace(/['"]/g, "") + '\')">' +
+                '<b>🧠 ' + task.t + '</b><span>לחץ כאן לקריאת האתגר המלא</span></div>';
+        }
+
+        document.getElementById('workoutArea').innerHTML = html;
+    }
+
+
+    function injectSportExercises(ex, goal) {
+        var n = ex.length;
+        if (n < 2) return ex;
+        if (goal === "basketball") {
+            ex[n-2] = {n:"קפיצות מתפרצות למעלה 🏀", r:"3x10", t:"כוח מתפרץ לניתור", d:"רד לחצי סקוואט וקפוץ הכי גבוה שאתה יכול.|נשיפה אגרסיבית בקפיצה.|נחיתה נוקשה ללא כיפוף ברכיים."};
+            ex[n-1] = {n:"שכיבות סמיכה פליאומטריות 🏀", r:"3xMAX", t:"כוח מתפרץ בידיים", d:"דחוף את הרצפה חזק כדי לנתק ידיים באוויר.|נשיפה בדחיפה.|נחיתה על מרפקים נעולים."};
+        } else if (goal === "soccer") {
+            ex[n-2] = {n:"ספרינטים במקום עצימות שיא ⚽", r:"4x30 שניות", t:"זריזות וסיבולת לב-ריאה", d:"רוץ במקום הכי מהר עם ברכיים גבוהות לחזה.|נשימה קצבית ומהירה.|לעצור באמצע הזמן."};
+            ex[n-1] = {n:"פלאנק עם הרמת רגל ⚽", r:"3x1 דקה", t:"יציבות אגן וליבה", d:"במצב פלאנק הרם בכל פעם רגל אחת באוויר.|נשימה רציפה.|קריסת האגן למטה."};
+        } else if (goal === "tennis") {
+            ex[n-2] = {n:"לאנג' צדדי מתפרץ 🎾", r:"3x10 לכל צד", t:"זריזות צידית", d:"קפוץ מצד לצד כמו תנועה מהירה על המגרש.|נשיפה בדחיפה הצידה.|גב עגול ורפוי."};
+            ex[n-1] = {n:"רוטציות גו (Russian Twists) 🎾", r:"3x20", t:"כוח סיבובי לחבטות", d:"שב על הרצפה נתק רגליים וסובב כתפיים מצד לצד.|נשיפה בסיבוב.|הזזת הידיים בלבד."};
+        }
+        return ex;
+    }
+
+    function getWorkout(u, isUpper) {
+        var ex = [];
+        var num = u.dur === 30 ? 4 : (u.dur === 60 ? 6 : 10);
+
+        if (u.equip === "gym") {
+            if (isUpper) {
+                ex = [
+                    {n:"לחיצת חזה עם מוט/משקולות", r:"4x8-10", t:"חזה, יד אחורית, כתף קדמית", d:"שכב על הספסל, רגליים יציבות על הרצפה. הורד את המוט לאמצע החזה ודחוף חזק למעלה.|לקחת אוויר בירידה, להוציא אוויר בדחיפה למעלה.|הקפצת המוט על החזה במקום להוריד בשליטה."},
+                    {n:"פולי עליון (מכונה)", r:"4x10-12", t:"גב רחב (Latissimus Dorsi), יד קדמית", d:"שב במכונה, תפוס את המוט רחב, משוך עד החזה העליון תוך כיווץ השכמות.|להוציא אוויר במשיכה למטה, לקחת אוויר כשמשחררים למעלה.|למשוך את המוט מאחורי העורף במקום לחזה."},
+                    {n:"חתירה במכונה", r:"3x10-12", t:"גב אמצעי, עובי הגב", d:"שב זקוף, משוך את הידיות לכיוון הבטן תוך הצמדת השכמות זו לזו.|להוציא אוויר במשיכה אליך.|להישען יותר מדי אחורה ולהשתמש בתנופה מהגב התחתון."},
+                    {n:"לחיצת כתפיים במכונה/משקולות", r:"3x10", t:"כתף קדמית ואמצעית", d:"שב זקוף, דחוף את המשקולות ישר מעל הראש עד ליישור כמעט מלא.|לקחת אוויר למטה, להוציא אוויר בדחיפה מעל הראש.|הקשתת יתר של הגב התחתון בגלל משקל כבד מדי."},
+                    {n:"כפיפת מרפקים משקולות", r:"3x12", t:"יד קדמית (Biceps)", d:"עמוד זקוף. הרם את המשקולות לכיוון הכתף, כווץ חזק והורד לאט.|להוציא אוויר בעלייה, לקחת אוויר בירידה.|התנדנדות עם הגוף כדי לעזור להרים את המשקל."},
+                    {n:"פשיטת מרפקים בכבל", r:"3x12", t:"יד אחורית (Triceps)", d:"הצמד את המרפקים לצלעות, דחוף את הכבל מטה עד שהידיים ישרות לגמרי.|להוציא אוויר בדחיפה מטה.|הזזת המרפקים קדימה ואחורה במקום לשמור אותם צמודים."},
+                    {n:"פרפר במכונה (Pec Deck)", r:"3x15", t:"חזה (בידוד)", d:"שב במכונה, סגור את הידיים בתנועת חיבוק למרכז וכווץ את החזה.|להוציא אוויר בזמן סגירת הידיים.|כיפוף מוגזם של המרפקים שהופך את זה ללחיצה."},
+                    {n:"הרחקת כתפיים משקולות", r:"3x15", t:"כתף צידית", d:"הרם משקולות לצדדים עד גובה הכתף, מרפקים טיפה כפופים.|להוציא אוויר בהרמה.|הרמת הכתפיים (הטרפזים) לאוזניים במקום להרים מהכתף."},
+                    {n:"כפיפות בטן במכונה", r:"4x15", t:"שרירי הבטן", d:"החזק בידיות והתקפל קדימה בעזרת כיווץ הבטן ולא משיכת הידיים.|להוציא אוויר חזק בירידה.|למשוך את המשקל בעזרת הידיים והצוואר ולא מהבטן."},
+                    {n:"פלאנק", r:"3x1 דקה", t:"שרירי הליבה", d:"הישען על האמות, גב ישר. שמור על בטן וישבן מכווצים.|נשימה רציפה וקצרה לאורך כל הדקה. לא לעצור אוויר!|נפילת האגן למטה או הרמת הישבן גבוה מדי."}
+                ];
+            } else {
+                ex = [
+                    {n:"לחיצת רגליים (Leg Press)", r:"4x10-12", t:"ארבע ראשי, ישבן", d:"שב במכונה. רד מבוקר עד לזווית של 90 מעלות בברך, ודחוף חזרה ממשקל העקבים.|לקחת אוויר בירידה, להוציא אוויר בדחיפה.|נעילת הברכיים (יישור מוחלט) בסוף התנועה - סכנה למפרק!"},
+                    {n:"סקוואט עם משקולת (Goblet Squat)", r:"4x10", t:"ארבע ראשי, ישבן", d:"החזק משקולת צמודה לחזה. רד ישר למטה כאילו אתה מתיישב על כיסא, כשהברכיים מצביעות החוצה.|לקחת אוויר בירידה, להוציא אוויר חזק בעלייה.|קריסת הברכיים פנימה בזמן העלייה."},
+                    {n:"פשיטת ברכיים במכונה", r:"3x12", t:"ארבע ראשי (בידוד)", d:"שב במכונה ויישר את הרגליים קדימה עד לכיווץ מלא של השריר בקדמת הירך.|להוציא אוויר ביישור הרגליים.|תנופה מהירה במקום תנועה נשלטת."},
+                    {n:"כפיפת ברכיים במכונה", r:"3x12", t:"המסטרינג (ירך אחורית)", d:"שב במכונה, כופף את הרגליים לכיוון הישבן נגד ההתנגדות.|להוציא אוויר במשיכת המשקל לישבן.|הרמת הישבן והתנתקות מהספסל בזמן המשיכה."},
+                    {n:"דדליפט רומני עם משקולות (RDL)", r:"3x10", t:"ירך אחורית וגב תחתון", d:"רגליים כמעט ישרות. דחוף את הישבן לאחור והורד את המשקולות לאורך הרגל עד שתרגיש מתיחה.|לקחת אוויר בירידה, להוציא אוויר בעלייה.|עיגול הגב התחתון בירידה במקום לשמור עליו ישר."},
+                    {n:"עליית תאומים", r:"4x15-20", t:"שוקיים", d:"עמוד על קצה מדרגה או במכונה, רד למתיחה מלאה ודחוף גבוה לקצות האצבעות.|להוציא אוויר בעלייה.|ביצוע תנועות קופצניות במקום טווחי תנועה מלאים."},
+                    {n:"לאנג'ים עם משקולות", r:"3x12 לכל רגל", t:"רגליים, ישבן ויציבות", d:"צעד גדול קדימה. רד עד שהברך האחורית כמעט נוגעת ברצפה, ודחוף חזרה לעמידה.|לקחת אוויר בירידה, להוציא אוויר בדחיפה אחורה.|נפילת פלג הגוף העליון קדימה במקום להישאר זקוף."},
+                    {n:"היפ-טראסט (דחיקת אגן)", r:"3x12", t:"ישבן (Glutes)", d:"שב כשהשכמות על ספסל. הנח משקולת על האגן. דחוף את האגן לתקרה דרך העקבים וכווץ ישבן.|לקחת אוויר למטה, להוציא אוויר חזק בדחיפה למעלה.|דחיפה דרך קצות האצבעות במקום מהעקבים."},
+                    {n:"הרחקת ירכיים במכונה", r:"3x15", t:"ירך חיצונית", d:"שב במכונה ופתח את הרגליים החוצה נגד ההתנגדות.|להוציא אוויר בפתיחה של הרגליים.|שחרור מהיר של המשקל חזרה ללא התנגדות שלילית."},
+                    {n:"קירוב ירכיים במכונה", r:"3x15", t:"ירך פנימית (אדוקטורים)", d:"שב במכונה וסגור את הרגליים פנימה נגד ההתנגדות.|להוציא אוויר בסגירה.|משקל גבוה מדי שלא מאפשר טווח תנועה מלא."}
+                ];
+            }
+        } else if (u.equip === "dumbbells") {
+            if (isUpper) {
+                ex = [
+                    {n:"לחיצת חזה משקולות על הרצפה", r:"4x10", t:"חזה, יד אחורית", d:"שכב על הגב. דחוף את המשקולות למעלה. כשהמרפקים נוגעים ברצפה בירידה, דחוף שוב.|לקחת אוויר כשהמרפק יורד, להוציא בדחיפה.|הטחת המרפקים ברצפה במקום להניח בעדינות."},
+                    {n:"חתירה בהטיית גו עם משקולות", r:"4x10", t:"גב אמצעי, רחב גבי", d:"התכופף קדימה עם גב ישר לגמרי. משוך את המשקולות מהרצפה לכיוון המותניים.|להוציא אוויר במשיכת המשקולות למעלה.|משיכת המשקולות לחזה במקום למותן."},
+                    {n:"לחיצת כתפיים משקולות", r:"3x10", t:"כתף קדמית ואמצעית", d:"בעמידה, דחוף את המשקולות מעל הראש.|לקחת אוויר בירידה, להוציא בדחיפה.|דחיפת המשקולות קדימה במקום ממש מעל הראש."},
+                    {n:"כפיפת מרפקים משקולות", r:"3x12", t:"יד קדמית (Biceps)", d:"החזק משקולות בצידי הגוף, כופף מרפקים והרם לכתף. סובב מעט את כף היד בשיא.|להוציא אוויר בעלייה.|הזזת המרפקים קדימה כדי להקל על ההרמה."},
+                    {n:"פשיטת מרפקים מאחורי הראש", r:"3x12", t:"יד אחורית (Triceps)", d:"אחוז משקולת אחת בשתי הידיים מאחורי הראש, יישר אותה כלפי מעלה.|להוציא אוויר בזמן יישור הידיים.|המרפקים בורחים לצדדים במקום להישאר קרובים לאוזניים."},
+                    {n:"הרחקת כתפיים", r:"3x15", t:"כתף צידית", d:"עמוד זקוף והרם את המשקולות הצידה עד קו הכתף.|להוציא אוויר בעלייה הצידה.|שימוש בתנופת גוף מלאה במקום לבודד את הכתף."},
+                    {n:"שכיבות סמיכה", r:"3xMAX", t:"חזה, טרייספס", d:"רד עם החזה לרצפה ודחוף. אפשר על ברכיים אם צריך.|לקחת אוויר בירידה, להוציא בדחיפה.|מרפקים פתוחים מדי (90 מעלות) במקום 45 מעלות מהגוף."},
+                    {n:"שראגס (משיכת כתפיים)", r:"3x15", t:"טרפזים עליונים", d:"החזק משקולות בצידי הגוף, משוך כתפיים לכיוון האוזניים והורד לאט.|להוציא אוויר בכיווץ למעלה.|סיבוב הכתפיים בתנועה מעגלית."},
+                    {n:"כפיפות בטן", r:"3x20", t:"שרירי בטן", d:"שכב על הרצפה, התקפל קדימה וכווץ בטן.|להוציא אוויר בעלייה.|משיכת הצוואר עם הידיים במקום לעלות מהבטן."},
+                    {n:"פלאנק", r:"3x1 דקה", t:"ליבה", d:"החזק גוף ישר על האמות.|לנשום כרגיל, לא לעצור אוויר.|נפילת האגן מטה."}
+                ];
+            } else {
+                ex = [
+                    {n:"סקוואט עם משקולת (Goblet Squat)", r:"4x10", t:"ארבע ראשי, ישבן", d:"החזק משקולת צמודה לחזה. רד לסקוואט כאילו אתה מתיישב על כיסא נמוך.|לקחת אוויר בירידה, להוציא בעלייה.|קריסת ברכיים פנימה."},
+                    {n:"דדליפט רומני משקולות (RDL)", r:"4x10", t:"המסטרינג, ישבן", d:"דחוף אגן לאחור עם רגליים כמעט ישרות ורד עם המשקולות על השוקיים.|לקחת אוויר בירידה, להוציא בעלייה.|עיגול גב תחתון."},
+                    {n:"לאנג'ים עם משקולות", r:"3x12 לכל רגל", t:"רגליים וישבן", d:"צעד גדול קדימה. רד עד שהברך האחורית כמעט נוגעת ברצפה, ודחוף חזרה.|לקחת אוויר בירידה, להוציא בדחיפה אחורה.|נפילת החזה קדימה."},
+                    {n:"סקוואט בולגרי (רגל על כיסא)", r:"3x10 לכל רגל", t:"רגליים (בידוד חד צדדי)", d:"הנח רגל אחת אחורית על כיסא, משקולות בידיים. רד לאט ודחוף.|לקחת אוויר בירידה, להוציא בעלייה.|מיקום קרוב מדי לכיסא שלא מאפשר ירידה עמוקה."},
+                    {n:"היפ טראסט על הרצפה עם משקולת", r:"3x15", t:"ישבן מבודד", d:"שכב על הגב, הנח משקולת על האגן. דחוף למעלה דרך העקבים וכווץ ישבן.|להוציא אוויר בדחיפה.|דחיפה דרך האצבעות."},
+                    {n:"עליית תאומים עם משקולות", r:"4x20", t:"שוקיים", d:"עמוד עם משקולות ועלה על קצות האצבעות לאט.|להוציא אוויר בעלייה.|לעשות את זה מהר מדי."},
+                    {n:"סווינג (הנפת) משקולת", r:"3x15", t:"שרשרת אחורית", d:"אחוז משקולת אחת, דחוף אגן אחורה והתפוצץ קדימה כדי להניף אותה.|להוציא אוויר חזק כשהמשקולת עפה למעלה.|לעשות סקוואט במקום הינג' (דחיפת אגן לאחור)."},
+                    {n:"גשר ישבן רגל אחת", r:"3x12 לכל רגל", t:"ישבן, אלכסונים", d:"כמו היפ טראסט רק שרגל אחת ישרה באוויר.|להוציא אוויר בעלייה.|הטיית האגן הצידה."},
+                    {n:"הליכת איכרים", r:"3x45 שניות", t:"ליבה, אחיזה", d:"החזק משקולות כבדות בשני הצדדים ולך ישר ובגב זקוף.|נשימה רגילה.|ללכת מהר מדי ולהתנדנד."},
+                    {n:"קפיצות פישוק פינישר", r:"3 דקות", t:"אירובי", d:"קפוץ לפישוק תוך הרמת ידיים מעל הראש בקצב מהיר.|נשימה מהירה ורציפה.|לוותר באמצע!"}
+                ];
+            }
+        } else {
+            // בית - משקל גוף
+            if (isUpper) {
+                ex = [
+                    {n:"שכיבות סמיכה", r:"4x10-15", t:"חזה, יד אחורית", d:"ידיים ברוחח כתפיים. רד עד שהחזה נוגע ברצפה ודחוף. קשה? שים ברכיים ברצפה.|לקחת אוויר בירידה, להוציא חזק בדחיפה.|זווית מרפקים פתוחה מדי (כמו T) במקום חץ כלפי מטה."},
+                    {n:"חתירה מתחת לשולחן", r:"4x10", t:"גב רחב", d:"שכב מתחת לשולחן יציב, אחוז בקצה ומשוך את החזה לשולחן.|להוציא אוויר במשיכה למעלה.|למשוך מהבטן במקום לעבוד עם שרירי הגב."},
+                    {n:"שכיבות סמיכה פייק", r:"3x10", t:"כתפיים", d:"העמד גוף בצורת V הפוך. רד עם הראש לכיוון הרצפה בין הידיים ודחוף.|לקחת אוויר בירידה, להוציא בעלייה.|לרדת קדימה מדי במקום בקו ישר בין הידיים."},
+                    {n:"מטבלים (Dips) על כיסא", r:"3x12", t:"יד אחורית (Triceps)", d:"ידיים על קצה הכיסא מאחוריך. רד למטה עד זווית 90 במרפק ודחוף.|לקחת אוויר בירידה, להוציא בדחיפה.|התרחקות עם האגן מהכיסא שיוצרת לחץ על הכתף."},
+                    {n:"שכיבות סמיכה יהלום", r:"3x10", t:"יד אחורית, חזה פנימי", d:"הצמד אגודלים ואצבעות לצורת יהלום. עשה שכיבת סמיכה.|לקחת בירידה, להוציא בעלייה.|לעשות חצי תנועה כי קשה. עדיף על ברכיים אבל תנועה מלאה."},
+                    {n:"סופרמן", r:"3x15", t:"זוקפי גב", d:"שכב על הבטן, הרם ידיים ורגליים ישרות מהרצפה בו זמנית.|להוציא אוויר בעלייה.|מבט מורם למעלה במקום להסתכל לרצפה."},
+                    {n:"פלאנק", r:"3x1 דקה", t:"ליבה", d:"החזק את הגוף על האמות ישר כמו קרש.|נשימה רגילה, לא לעצור אוויר.|נפילת האגן מטה."},
+                    {n:"כפיפות בטן", r:"4x20", t:"ישר בטני", d:"שכב על הגב, רגליים על הרצפה, והתקפל למעלה מהבטן.|להוציא אוויר חזק למעלה.|למשוך את הצוואר עם הידיים."},
+                    {n:"מטפס הרים", r:"3x45 שניות", t:"אירובי, ליבה", d:"מצב שכיבות סמיכה, משוך ברכיים לחזה בקצב של ריצה.|נשימה מהירה ורציפה.|הקפצת הישבן למעלה במקום להישאר מאוזן."},
+                    {n:"ברפיז (Burpees)", r:"3x10", t:"כל הגוף, אירובי", d:"רד לשכיבת סמיכה, קפוץ לעמידה והתרומם לקפיצה קטנה באוויר.|לנשום עמוק מתי שאפשר.|לדלג על השכיבת סמיכה בתחתית."}
+                ];
+            } else {
+                ex = [
+                    {n:"סקוואט (משקל גוף)", r:"4x20", t:"ארבע ראשי, ישבן", d:"רד למטה כאילו אתה מתיישב על כיסא דמיוני. שמור חזה זקוף.|לקחת אוויר בירידה, להוציא בעלייה.|קריסת ברכיים פנימה."},
+                    {n:"לאנג'ים מתחלפים", r:"4x10 לכל רגל", t:"רגליים וישבן", d:"צעד קדימה עד שהברך האחורית קרובה לרצפה. דחוף חזרה ועבור רגל.|לקחת בירידה, להוציא בדחיפה.|צעד צר מדי."},
+                    {n:"היפ טראסט על הרצפה", r:"4x20", t:"ישבן", d:"שכב על הגב, ברכיים כפופות. דחוף אגן לתקרה ככל האפשר וכווץ ישבן.|להוציא אוויר חזק בדחיפה.|דחיפה מקצות האצבעות במקום העקבים."},
+                    {n:"לאנג'ים לאחור", r:"3x12 לכל רגל", t:"המסטרינג וישבן", d:"אותו דבר כמו לאנג' רגיל, רק שהצעד הוא אחורה. מצוין לברכיים רגישות.|לקחת בירידה, להוציא בעלייה.|נפילת הגוף קדימה."},
+                    {n:"סקוואט קפיצה", r:"3x15", t:"כוח מתפרץ ברגליים", d:"רד לסקוואט והתפוצץ למעלה לקפיצה באוויר. נחת ברכות ישר לסקוואט הבא.|להוציא אוויר חזק בקפיצה.|נחיתה נוקשה על רגליים ישרות."},
+                    {n:"הרחקת רגל בעמידת שש", r:"3x20 לכל רגל", t:"ישבן צידי", d:"רד לעמידת שש. הרם ברך אחת הצידה כמו כלב.|להוציא אוויר בהרמה הצידה.|סיבוב כל האגן במקום רק להרים את הרגל."},
+                    {n:"גוד מורנינג ידיים בראש", r:"3x15", t:"המסטרינג", d:"ידיים מאחורי הראש, רגליים ישרות. התכופף קדימה מהמותן בלבד עד שתרגיש מתיחה.|לקחת בירידה, להוציא בעלייה.|עיגול הגב."},
+                    {n:"עליית תאומים על מדרגה", r:"4x20", t:"שוקיים", d:"עמוד על קצה מדרגה. רד נמוך עם העקב ודחוף גבוה למעלה.|להוציא אוויר בעלייה.|תנועות מהירות מדי ללא השהייה למעלה."},
+                    {n:"פלאנק צידי", r:"3x30 שניות לכל צד", t:"אלכסוני הבטן", d:"שכב על הצד והרם אגן כך שהגוף מהווה קו ישר מהראש לרגליים.|נשימה רגילה.|לתת לאגן ליפול למטה."},
+                    {n:"קפיצות פישוק פינישר", r:"3 דקות", t:"אירובי", d:"קפוץ מפישוק לעמידה צמודה תוך כדי תנועת ידיים מלאה מעל הראש.|לנשום רציף.|לקפוץ בלי להזיז את הידיים."}
+                ];
+            }
+        }
+        return ex.slice(0, num);
+    }
+
+
+    function prevDay() {
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        var u = db[currentUser];
+        if (!u) return;
+        if (u.d === 1 && u.level === 1) { alert("אתה ביום הראשון, אין לאן לחזור!"); return; }
+        var prevDayIdx = (u.start + u.d - 2 + 7) % 7;
+        if (u.days.includes(prevDayIdx) && u.wCount > 0) u.wCount--;
+        if (u.d === 1) { u.level = Math.max(1, (u.level || 1) - 1); u.d = 30; }
+        else { u.d--; }
+        if (!u.history) u.history = [];
+        if (u.history.length > 0) u.history.pop();
+        u.water = 0;
+        db[currentUser] = u;
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        renderApp(); window.scrollTo(0, 0);
+    }
+
+    function completeDay() {
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        var u = db[currentUser];
+        if (!u) return;
+        if (!u.history) u.history = [];
+        var menuFollowed = document.getElementById('menuCheckToday').checked;
+        var workoutDone = document.getElementById('workoutCheckToday') ? document.getElementById('workoutCheckToday').checked : false;
+        var brainDone = document.getElementById('brainCheckToday').checked;
+        var today = (u.start + u.d - 1) % 7;
+        if (u.days.includes(today)) {
+            if (workoutDone) u.wCount++;
+            u.history.push({ day: u.d, menu: menuFollowed, workout: workoutDone, brain: false });
+        } else {
+            u.history.push({ day: u.d, menu: menuFollowed, workout: false, brain: brainDone });
+        }
+        u.d++;
+        if (u.d > 30) { u.level++; u.d = 1; alert("כל הכבוד! עלית רמה! 🏆"); }
+        db[currentUser] = u;
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        u.water = 0;
+        document.getElementById('menuCheckToday').checked = false;
+        document.getElementById('brainCheckToday').checked = false;
+        if (document.getElementById('workoutCheckToday')) document.getElementById('workoutCheckToday').checked = false;
+        renderApp();
+        window.scrollTo(0, 0);
+    }
+
+    function verifyPremiumCode() {
+        if (document.getElementById('vipCodeInput').value.trim().toUpperCase() === "LUPU2026") {
+            var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+            db[currentUser].vip = true;
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            closeModal('unlockModal');
+            openModalById('nutritionSetupModal');
+        } else alert("קוד שגוי!");
+    }
+
+    function generateNutritionPlan() {
+        var db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        var u = db[currentUser];
+        var act = parseFloat(document.getElementById('nutActivity').value);
+        var bmr = (10 * u.weight) + (6.25 * u.height) - (5 * u.age) + 5;
+        var cals = Math.round(bmr * act);
+        var prot = Math.round(u.weight * 2);
+        var isMass = u.goal === "mass";
+        var finalCals = isMass ? cals + 300 : cals - 300;
+
+        var html = '<div style="text-align:center;margin-bottom:20px;">' +
+            '<b style="color:var(--neon);font-size:22px;display:block;">' + finalCals + ' קק"ל ביום</b>' +
+            '<span style="color:#aaa;font-size:14px;">יעד חלבון יומי: ' + prot + ' גרם</span></div>';
+
+        html += '<div class="meal-box"><h3>🍳 בוקר — בחר אפשרות אחת</h3>' +
+            '<div class="meal-option"><b>אופציה א:</b><p>3 ביצים שלמות + 2 פרוסות לחם מלא + חצי אבוקדו</p></div>' +
+            '<div class="meal-option"><b>אופציה ב:</b><p>גביע יוגורט חלבון (PRO) + 40 גרם שיבולת שועל + חופן אגוזי מלך</p></div>' +
+            '<div class="meal-option"><b>אופציה ג:</b><p>קופסת טונה במים + 2 פרוסות לחם מלא + מלפפון ועגבניה</p></div></div>';
+
+        html += '<div class="meal-box"><h3>🍗 צהריים — בחר אפשרות אחת</h3>' +
+            '<div class="meal-option"><b>אופציה א:</b><p>200 גרם חזה עוף מבושל + 1.5 כוסות אורז בסמטי + ירקות ירוקים</p></div>' +
+            '<div class="meal-option"><b>אופציה ב:</b><p>250 גרם פילה דג (סלמון/אמנון) + תפוח אדמה בתנור + סלט ענק</p></div>' +
+            '<div class="meal-option"><b>אופציה ג:</b><p>200 גרם בקר רזה (סינטה) + כוס פסטה מקמח מלא + שעועית ירוקה</p></div></div>';
+
+        html += '<div class="meal-box"><h3>🥗 ערב — בחר אפשרות אחת</h3>' +
+            '<div class="meal-option"><b>אופציה א:</b><p>גביע קוטג 1% + סלט ירקות + כף שמן זית + ביצה קשה</p></div>' +
+            '<div class="meal-option"><b>אופציה ב:</b><p>חביתה מ-2 ביצים + 100 גרם גבינה בולגרית + 2 פרוסות לחם מלא</p></div>' +
+            '<div class="meal-option"><b>אופציה ג:</b><p>שייק חלבון (סקופ אחד) + תפוח + 10 שקדים</p></div></div>';
+
+        u.menu = html;
+        db[currentUser] = u;
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        closeModal('nutritionSetupModal');
+        document.getElementById('nutritionResultBody').innerHTML = u.menu;
+        openModalById('nutritionResultModal');
+        renderApp();
+    }
+</script>
+
+</body>
+</html>
